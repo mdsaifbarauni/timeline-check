@@ -1,0 +1,12 @@
+{
+  "semanticSegments": [
+    {"startTime":"2016-10-10T01:30:00+05:30","activity":{"start":{"latLng":"10°, 20°"},"end":{"latLng":"10.01°, 20°"},"distanceMeters":500,"topCandidate":{"probability":0}}},
+    {"startTime":"2016-10-11T01:30:00Z","activity":{"start":{"latLng":"10°, 20°"},"end":{"latLng":"10.36°, 20°"},"distanceMeters":11000000}},
+    {"startTime":"2016-10-12T01:30:00Z","activity":{"start":{"latLng":"11°, 20°"},"end":{"latLng":"11.01°, 20°"},"distanceMeters":1240}},
+    {"startTime":"2025-01-01T00:15:00+05:30","activity":{"start":{"latLng":"10°, 21°"},"distanceMeters":870}},
+    {"startTime":"2025-01-02T01:30:00Z","activity":{"start":{"latLng":"11°, 21°"},"end":{"latLng":"11.02°, 21°"},"distanceMeters":2630}},
+    {"startTime":"2025-01-03T01:30:00Z","activity":{"start":{"latLng":"11°, 21°"},"end":{"latLng":"11.02°, 21°"},"distanceMeters":2850}},
+    {"startTime":"2025-01-04T01:30:00Z","activity":{"start":{"latLng":"11°, 21°"},"end":{"latLng":"11.02°, 21°"},"distanceMeters":2770}},
+    {"startTime":"2025-01-05T01:30:00Z","activity":{"start":{"latLng":"11°, 21°"},"end":{"latLng":"11.02°, 21°"},"distanceMeters":2370}}
+  ]
+}
