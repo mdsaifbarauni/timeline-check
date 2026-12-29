@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Timeline Check · Distance audit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6ef;color:#123e35;font:16px/1.55 system-ui,sans-serif}
+main,header,footer{max-width:980px;width:92%;margin:auto}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:23px 0 28px;font-size:19px;letter-spacing:-.5px;font-weight:750}
+header span{display:flex;align-items:center;gap:10px}
+small,.sub,footer{color:#4e655e;font-size:14px;letter-spacing:0;font-weight:450}
+header small:before{content:"";display:inline-block;width:8px;height:8px;border-radius:100%;background:#198367;margin-right:7px}
+section,details{background:#fff;border:1px solid #dce3d9;border-radius:18px;padding:24px;margin:0 0 18px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#0b443c;color:white;padding:clamp(25px,5vw,58px);border:0}
+.art{position:absolute;inset:0 0 0 auto;height:100%;width:45%;z-index:-1}
+.tag{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1.6px;color:#c7f48c}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.07;letter-spacing:-.045em;margin:16px 0}
+.hero p{max-width:55%;color:#e2f0e8}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:28px 0 0}
+button,select{cursor:pointer;border-radius:10px;border:1px solid #cbdad0;background:white;color:#12473e;font:inherit;font-weight:600;padding:10px 15px}
+button:hover,select:hover{filter:brightness(.94)}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e79437;outline-offset:3px}
+.primary{background:#c8f887;border-color:#c8f887}
+.ghost{background:#0b443c;color:white;border-color:#719389}
+#message:not(:empty){margin-top:14px;color:#fff8ce}
+h2{font-size:22px;letter-spacing:-.65px;line-height:1.35}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:20px}
+.grid div{border-top:1px solid #dce3d9;padding-top:16px}
+.grid b{display:block;margin-bottom:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stats div{background:#eff5ed;border-radius:10px;padding:15px}
+.stats div:last-child{background:#fff1db;color:#834212}
+strong{display:block;font-size:32px;letter-spacing:-1px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+td,th{padding:12px 10px;border-bottom:1px solid #e6ebe5}
+th{color:#546a62;font-size:13px}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+.scroll+p,details p,#more{margin-top:14px}
+summary{font-weight:700;cursor:pointer}
+footer{padding:4px 0 28px}
+#result button,select{font-size:14px}
+@media(max-width:720px){
+  header{font-size:16px;padding:18px 0}header small{font-size:12px}
+  .hero p{max-width:none}.art{opacity:.17;width:75%}
+  section,details{padding:18px}.grid{grid-template-columns:1fr;gap:12px}
+  .grid div{padding-top:12px}.stats div{padding:10px;font-size:12px}
+  strong{font-size:25px}.actions{gap:9px}button{font-size:14px;padding:10px 12px}
+  .stats{gap:6px}h2{font-size:20px}
+}
+</style>
+<header><span><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#10483f"/><path d="M7 21 13 13 18 18 25 9" fill="none" stroke="#ceff92" stroke-width="2.5"/><circle cx="25" cy="9" r="3" fill="white"/></svg>Timeline Check</span><small>Runs offline</small></header>
+<main>
+<section class="hero">
+<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" class="art" fill="none" aria-hidden="true">
+<defs><path id="contour" d="M-130 -24 C-98 -130 -46 -50 6 -113 S134 -66 119 -5 S83 29 72 87 S5 137 -22 77 S-166 68 -130 -24Z"/></defs>
+<g id="lines" transform="translate(244 195)" stroke="#8cceac" opacity=".32"></g>
+<path d="M83 291 299 94" stroke="#aecfc0" stroke-dasharray="4 6" stroke-width="2"/>
+<path d="M83 291C98 227 193 291 204 229S139 193 157 153S240 188 299 94" stroke="#ccfa8c" stroke-width="4" stroke-linecap="round"/>
+<g fill="#123e35" stroke="#ccfa8c" stroke-width="5"><circle cx="83" cy="291" r="8"/><circle cx="299" cy="94" r="8"/></g></svg>
+<div class="tag">ANDROID &nbsp;/&nbsp; GOOGLE MAPS TIMELINE</div>
+<h1>Do your trip<br>distances add up?</h1>
+<p>Check your Timeline export for unusual distances and missing data. Your file stays on this device.</p>
+<div class="actions"><input hidden id="file" type="file" accept=".json,application/json"><button class="primary" id="pick">Open JSON file</button><button class="ghost" id="demo">Try sample data</button></div>
+<p id="message" role="status"></p>
+</section>
+<div id="result" hidden>
+<section>
+<div class="line"><h2 id="heading" tabindex="-1"></h2><div><button id="save">Save summary</button> <button id="reset">Clear</button></div></div>
+<div class="stats"><div><strong id="total"></strong>Activities</div><div><strong id="checked"></strong>Compared</div><div><strong id="flagged"></strong>To review</div></div>
+<div class="scroll"><table aria-label="Results by year"><thead><tr><th>Year</th><th>Activities</th><th>Too short</th><th>Over 1,000 km</th><th>Incomplete</th><th>Zero probability</th></tr></thead><tbody id="years"></tbody></table></div>
+<p class="sub" id="note"></p>
+<p class="sub">The saved JSON contains counts and years only. Review it before sharing.</p>
+</section>
+<section>
+<div class="line"><h2>Activities to review</h2><select id="filter" aria-label="Filter findings"><option value="all">All findings</option><option value="short">Too short</option><option value="long">Over 1,000 km</option><option value="incomplete">Incomplete</option></select></div>
+<div class="scroll"><table aria-label="Local findings"><thead><tr><th>Index</th><th>Year</th><th>Reported</th><th>Direct</th><th>Reason</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="shown" class="sub"></p><button id="more">Show more</button>
+</section>
+</div>
+<section>
+<h2>What gets flagged?</h2>
+<div class="grid">
+<div><b>Too short</b><p class="sub">The reported distance falls below the direct distance by more than both 50 m and 2% of the direct distance.</p></div>
+<div><b>Over 1,000 km</b><p class="sub">Long trips can be genuine. Check the travel mode and duration before deciding whether a distance looks wrong.</p></div>
+<div><b>Incomplete</b><p class="sub">A missing or invalid endpoint or distance prevents a comparison. The original file stays unchanged.</p></div>
+</div>
+</section>
+<details><summary>File format and calculations</summary>
+<p>Choose uncompressed Android Timeline JSON with a semanticSegments array. Older Takeout files and iPhone arrays are unsupported. Large exports must fit in memory.</p>
+<p>Each activity is grouped by the year written in startTime. Direct distance uses the haversine formula on a sphere. It cannot reconstruct the actual route. Visits and path samples are excluded.</p>
+<p>A top candidate probability of exactly zero is counted separately. It does not trigger a flag. Categories can overlap, and each flagged activity is counted once.</p>
+</details>
+</main>
+<footer><span>Timeline Check · 0.1.0</span><span>No uploads or analytics</span></footer>
+<script>
+'use strict';
+
+function coordinate(location) {
+  if (typeof location?.latLng !== 'string') return null;
+  const pair = location.latLng.split(',');
+  if (pair.length !== 2) return null;
+  const values = pair.map(value => {
+    const part = value.trim().replace(/°$/, '').trim();
+    return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(part) ? Number(part) : NaN;
+  });
+  return Math.abs(values[0]) <= 90 && Math.abs(values[1]) <= 180 ? values : null;
+}
+
+function meters(a, b) {
+  const rad = Math.PI / 180;
+  const h = Math.sin((b[0] - a[0]) * rad / 2) ** 2 +
+    Math.cos(a[0] * rad) * Math.cos(b[0] * rad) *
+    Math.sin((b[1] - a[1]) * rad / 2) ** 2;
+  return 12742017.6 * Math.asin(Math.sqrt(Math.min(1, h)));
+}
+
+function yearOf(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(value)
+      || !Number.isFinite(Date.parse(value))) return 'Unknown';
+  return value.slice(0, 4);
+}
+
+function count() {
+  return {activities: 0, checked: 0, short: 0, long: 0, incomplete: 0,
+    zeroProbability: 0, flagged: 0};
+}
+
+// Keep the private detail index separate from the shareable summary.
+function audit(data) {
+  if (!Array.isArray(data?.semanticSegments)) {
+    throw Error('Choose an Android Timeline JSON export with a semanticSegments array.');
+  }
+  const totals = count();
+  const years = {};
+  const findings = [];
+  let skipped = 0;
+  data.semanticSegments.forEach((segment, index) => {
+    if (!segment || typeof segment !== 'object' || Array.isArray(segment)) {
+      skipped++;
+      return;
+    }
+    if (!Object.hasOwn(segment, 'activity')) {
+      if (!segment.visit && !Array.isArray(segment.timelinePath)) skipped++;
+      return;
+    }
+    const activity = segment.activity;
+    const year = yearOf(segment.startTime);
+    const row = years[year] ??= count();
+    const a = coordinate(activity?.start);
+    const b = coordinate(activity?.end);
+    const d = activity?.distanceMeters;
+    const distance = Number.isFinite(d) && d >= 0 ? d : null;
+    const direct = a && b ? meters(a, b) : null;
+    const checked = distance !== null && direct !== null;
+    const flags = [];
+    if (!checked) flags.push('incomplete');
+    if (checked && direct - distance > Math.max(50, direct * 0.02)) flags.push('short');
+    if (distance !== null && distance > 1000000) flags.push('long');
+    for (const stats of [totals, row]) {
+      stats.activities++;
+      if (checked) stats.checked++;
+      if (activity?.topCandidate?.probability === 0) stats.zeroProbability++;
+      if (flags.length) stats.flagged++;
+      for (const name of flags) stats[name]++;
+    }
+    if (flags.length) findings.push({index, year, distance, direct, flags});
+  });
+  if (!totals.activities) throw Error('No activity records found. Visits and path points alone cannot be compared.');
+  return {summary: {schema: 1, totals, years, skipped}, findings};
+}
+
+if (typeof module !== 'undefined') module.exports = {audit, coordinate, meters};
+
+const sample = {"semanticSegments":[{"startTime":"2016-10-10T01:30:00+05:30","activity":{"start":{"latLng":"10°, 20°"},"end":{"latLng":"10.01°, 20°"},"distanceMeters":500,"topCandidate":{"probability":0}}},{"startTime":"2016-10-11T01:30:00Z","activity":{"start":{"latLng":"10°, 20°"},"end":{"latLng":"10.36°, 20°"},"distanceMeters":11000000}},{"startTime":"2016-10-12T01:30:00Z","activity":{"start":{"latLng":"11°, 20°"},"end":{"latLng":"11.01°, 20°"},"distanceMeters":1240}},{"startTime":"2025-01-01T00:15:00+05:30","activity":{"start":{"latLng":"10°, 21°"},"distanceMeters":870}},{"startTime":"2025-01-02T01:30:00Z","activity":{"start":{"latLng":"11°, 21°"},"end":{"latLng":"11.02°, 21°"},"distanceMeters":2630}},{"startTime":"2025-01-03T01:30:00Z","activity":{"start":{"latLng":"11°, 21°"},"end":{"latLng":"11.02°, 21°"},"distanceMeters":2850}},{"startTime":"2025-01-04T01:30:00Z","activity":{"start":{"latLng":"11°, 21°"},"end":{"latLng":"11.02°, 21°"},"distanceMeters":2770}},{"startTime":"2025-01-05T01:30:00Z","activity":{"start":{"latLng":"11°, 21°"},"end":{"latLng":"11.02°, 21°"},"distanceMeters":2370}}]};
+const el = id => document.getElementById(id);
+for (let i = 1; i <= 23; i++) {
+  const use = document.createElementNS('http://www.w3.org/2000/svg','use');
+  use.setAttribute('href','#contour');
+  use.setAttribute('transform','rotate('+i+') scale('+(i*0.116)+')');
+  use.setAttribute('vector-effect','non-scaling-stroke');
+  el('lines').append(use);
+}
+let current, visible, offset;
+const labels = {short:'Too short', long:'Over 1,000 km', incomplete:'Incomplete'};
+const fmt = n => n.toLocaleString('en-US');
+const lengthText = n => n === null ? '—' : fmt(Math.round(n))+' m';
+function row(id, values) {
+  const tr = el(id).insertRow();
+  for (const v of values) tr.insertCell().textContent = v;
+}
+function showMore() {
+  for (const item of visible.slice(offset, offset+50)) {
+    row('rows',[item.index,item.year,lengthText(item.distance),lengthText(item.direct),
+      item.flags.map(f => labels[f]).join(' · ')]);
+    offset++;
+  }
+  el('shown').textContent = 'Showing '+offset+' of '+visible.length+'. Index starts at 0 in semanticSegments.';
+  el('more').hidden = offset >= visible.length;
+}
+function filter() {
+  const key = el('filter').value;
+  visible = current.findings.filter(item => key === 'all' || item.flags.includes(key));
+  el('rows').replaceChildren();
+  offset = 0;
+  showMore();
+}
+function clearData() {
+  current = visible = null;
+  el('result').hidden = true;
+  for (const id of ['message','years','rows','shown','total','checked','flagged','note','heading']) el(id).replaceChildren();
+  el('file').value = '';
+}
+function render(data, demo) {
+  current = audit(data);
+  const {totals,years,skipped} = current.summary;
+  el('heading').textContent = demo ? 'Sample results' : 'Your results';
+  el('total').textContent = fmt(totals.activities);
+  for (const id of ['checked','flagged']) el(id).textContent = fmt(totals[id]);
+  for (const [year,s] of Object.entries(years)) {
+    row('years',[year,...[s.activities,s.short,s.long,s.incomplete,s.zeroProbability].map(fmt)]);
+  }
+  el('note').textContent = 'Unrecognized segments skipped: '+skipped+'. A single activity may have multiple flags.';
+  el('filter').value = 'all';
+  filter();
+  el('message').textContent = '';
+  el('result').hidden = false;
+  el('heading').focus();
+}
+el('pick').onclick = () => el('file').click();
+el('file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  clearData();
+  el('pick').disabled = el('demo').disabled = true;
+  el('message').textContent = 'Reading file…';
+  try {
+    const data = JSON.parse(await file.text());
+    render(data,false);
+  } catch (err) {
+    clearData();
+    el('message').textContent = err instanceof SyntaxError ? 'Invalid JSON. Choose an uncompressed JSON export.' :
+      (err.constructor === Error ? err.message : 'Cannot read this file. Try a smaller export.');
+  } finally {
+    el('pick').disabled = el('demo').disabled = false;
+  }
+};
+el('demo').onclick = () => { clearData(); render(sample,true); };
+el('save').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(current.summary,null,2)],{type:'application/json'}));
+  link.download = 'timeline-summary.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+};
+el('filter').onchange = filter;
+el('more').onclick = showMore;
+el('reset').onclick = () => { clearData(); el('pick').focus(); };
+</script>
+</html>

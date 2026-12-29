@@ -1,0 +1,8 @@
+*.json
+!examples/demo.json
+*.zip
+*.gpx
+*.kml
+*.csv
+node_modules/
+.DS_Store
